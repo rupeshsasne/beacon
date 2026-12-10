@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4efe6">
+  <title>Beacon</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --ink: #1c1916;
+      --muted: #6f675e;
+      --line: #e3d9cc;
+      --card: #fffdf9;
+      --accent: #c45c26;
+      --sage: #1f6b56;
+      --nav: 64px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #e6dfd2;
+      color: var(--ink);
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .app {
+      max-width: 430px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .view { flex: 1; overflow: auto; padding: 22px 20px 28px; }
+    .view.with-nav { padding-bottom: calc(var(--nav) + 20px); }
+    .kicker {
+      font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted); margin: 0 0 8px;
+    }
+    h1 { font-family: Georgia, "Iowan Old Style", serif; font-size: 34px; line-height: 1.12; font-weight: 600; margin: 0 0 12px; letter-spacing: -0.02em; }
+    h2 { font-family: Georgia, serif; font-size: 28px; line-height: 1.15; font-weight: 600; margin: 0 0 8px; }
+    .lead { font-size: 16px; line-height: 1.45; color: var(--muted); margin: 0 0 22px; }
+    .primary, .ghost, .google {
+      width: 100%; border-radius: 14px; padding: 14px 16px; font-weight: 650; font-size: 16px;
+    }
+    .primary { background: var(--ink); color: #fff; border: 0; }
+    .ghost { background: transparent; border: 1px solid var(--line); margin-top: 10px; }
+    .google {
+      background: #fff; border: 1px solid var(--line); display: flex; gap: 10px;
+      align-items: center; justify-content: center;
+    }
+    .g {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: conic-gradient(#ea4335 0 25%, #fbbc05 0 50%, #34a853 0 75%, #4285f4 0 100%);
+    }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px;
+    }
+    .account { display: flex; gap: 12px; align-items: center; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%; background: #efe4d4;
+      display: grid; place-items: center; font-weight: 700;
+    }
+    .account p, .card p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+    .account strong, .card strong { font-size: 16px; }
+    label.field { display: block; font-size: 13px; font-weight: 650; margin-bottom: 8px; }
+    .row { display: flex; gap: 8px; }
+    input[type="text"], input[type="time"] {
+      width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .chip {
+      background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; font-size: 13px;
+    }
+    .log { list-style: none; padding: 0; margin: 16px 0; }
+    .log li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+    .meter { height: 8px; background: #e7dfd3; border-radius: 99px; overflow: hidden; }
+    .meter span { display: block; height: 100%; background: var(--accent); width: 0; transition: width .4s ease; }
+    .step { margin: 18px 0 8px; font-size: 13px; color: var(--muted); }
+    .thread { margin: 8px 0 14px; }
+    .step-row { display: grid; grid-template-columns: 16px 1fr; gap: 10px; }
+    .rail { display: flex; flex-direction: column; align-items: center; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: #c8bfb4; margin-top: 4px; }
+    .dot.now { background: var(--accent); }
+    .stem { width: 2px; flex: 1; background: var(--line); min-height: 28px; }
+    .step-row strong { display: block; }
+    .step-row span { color: var(--muted); font-size: 13px; }
+    .nowpill {
+      display: inline-block; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+      background: #f8e6da; color: var(--accent); border-radius: 99px; padding: 2px 8px; margin-left: 6px;
+    }
+    .hero p { font-size: 16px; line-height: 1.45; margin: 0 0 14px; }
+    .open {
+      display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left;
+      background: #fff6ee; border: 0; border-radius: 16px; padding: 12px; margin-bottom: 14px;
+    }
+    .open.done { background: #e8f3ee; }
+    .box {
+      width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--accent); flex-shrink: 0;
+      text-align: center; line-height: 18px; font-size: 14px;
+    }
+    .open.done .box { background: var(--sage); border-color: var(--sage); color: #fff; }
+    .open em { font-style: normal; font-size: 12px; color: var(--accent); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .open strong { display: block; font-size: 15px; }
+    .strip { display: flex; gap: 8px; overflow: auto; padding-bottom: 6px; margin: 6px 0 14px; }
+    .daybtn {
+      min-width: 64px; border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 8px 6px;
+    }
+    .daybtn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .daybtn small { display: block; color: inherit; opacity: .7; font-size: 11px; }
+    .kid {
+      width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line);
+      border-radius: 18px; padding: 14px; margin-bottom: 10px;
+    }
+    .kid b { font-size: 18px; }
+    .kid span { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+    .mail { font-size: 14px; }
+    .mail + .mail { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .tag { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    nav.tab {
+      position: sticky; bottom: 0; height: var(--nav); display: flex; background: #fffdf9;
+      border-top: 1px solid var(--line);
+    }
+    nav.tab button { flex: 1; border: 0; background: transparent; font-size: 12px; font-weight: 700; color: var(--muted); }
+    nav.tab button.on { color: var(--ink); }
+    .prose { font-family: Georgia, serif; font-size: 18px; line-height: 1.45; margin: 0 0 12px; }
+    .who { font-size: 12px; font-weight: 750; letter-spacing: 0.05em; text-transform: uppercase; margin: 14px 0 6px; }
+    .who.jr { color: var(--accent); }
+    .who.nu { color: var(--sage); }
+    .back { border: 0; background: transparent; padding: 0 0 12px; color: var(--muted); font-weight: 650; }
+    .switch { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .switch p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--ink); }
+    .preview { font-family: Georgia, serif; font-size: 16px; line-height: 1.4; }
+    .warn { background: #fff6ee; border-radius: 14px; padding: 12px; font-size: 14px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="app" id="app"></div>
+  <script>
+(function () {
+  var days = [
+    { id: "mon", short: "Mon", title: "Monday 7 Dec", kind: "past", lunch: "Veg pulao, raita, and a banana.",
+      ayaan: "Monday was colour mixing in Jr KG. He used red, yellow, and blue. An old white shirt had gone in the bag.",
+      sara: "Sara’s Nursery morning was rhymes, then time outside. Nothing had to come from home." },
+    { id: "tue", short: "Tue", title: "Tuesday 8 Dec", kind: "past", lunch: "Dal, rice, sabzi, and curd.",
+      ayaan: "Tuesday was story circle. He took one picture book and showed a page.",
+      sara: "Nursery did finger painting. An old T-shirt had been sent, and it may have come home with paint." },
+    { id: "wed", short: "Wed", title: "Wednesday 9 Dec", kind: "past", lunch: "Rajma, rice, salad, and an apple.",
+      ayaan: "Wednesday was a short walk in the garden. A cap went with him.",
+      sara: "Sara took one printed family photo for the class board." },
+    { id: "thu", short: "Thu", title: "Thursday 10 Dec", kind: "past", lunch: "Khichdi, kadhi, and papad.",
+      ayaan: "Thursday was show and tell. He took one small toy and talked about it.",
+      sara: "Sand and water play. A spare set of clothes went along, because the set she wore was likely to come home wet." },
+    { id: "fri", short: "Fri", title: "Friday 11 Dec", kind: "today", lunch: "Veg biryani, raita, and fruit. A light tiffin is enough.",
+      ayaan: "Friday is red day, during music and movement. He should arrive in something red. Nothing else has to be handed to the teacher, but the outfit has to be ready before you leave.",
+      sara: "Sara has free play: blocks, dolls, and the book corner. Nothing to prepare and nothing to send." }
+  ];
+
+  var fresh = {
+    screen: "login",
+    schools: [],
+    draft: "",
+    syncAt: 0,
+    procAt: 0,
+    merged: null,
+    done: false,
+    nav: "today",
+    day: "fri",
+    child: null,
+    notify: true,
+    notifyTime: "19:30",
+    morningToo: true
+  };
+  var state = fresh;
+  try {
+    var saved = JSON.parse(sessionStorage.getItem("beacon-mock-v1") || "null");
+    if (saved && saved.screen) state = saved;
+  } catch (e) {}
+
+  function save() { sessionStorage.setItem("beacon-mock-v1", JSON.stringify(state)); }
+  function clockLabel(value) {
+    var bits = value.split(":");
+    var h = Number(bits[0]);
+    var ap = h >= 12 ? "pm" : "am";
+    var h12 = h % 12 || 12;
+    return h12 + ":" + bits[1] + " " + ap;
+  }
+  function dayById(id) { return days.filter(function (d) { return d.id === id; })[0]; }
+
+  function shell(body, nav) {
+    var bar = "";
+    if (nav) {
+      bar = '<nav class="tab">' +
+        ["today", "Today", "week", "Week", "children", "Children", "settings", "Settings"].reduce(function (html, item, i, arr) {
+          if (i % 2) return html;
+          var id = arr[i], label = arr[i + 1];
+          return html + '<button data-act="nav" data-nav="' + id + '" class="' + (state.nav === id ? "on" : "") + '">' + label + '</button>';
+        }, "") + "</nav>";
+    }
+    document.getElementById("app").innerHTML = '<div class="view' + (nav ? " with-nav" : "") + '">' + body + "</div>" + bar;
+    save();
+  }
+
+  function login() {
+    shell(
+      '<p class="kicker">Beacon · sample</p>' +
+      '<h1>School weeks, without hunting through Gmail.</h1>' +
+      '<p class="lead">A sample family, not your inbox. Sign in to walk through setup.</p>' +
+      '<button class="google" data-act="go" data-screen="gmail"><span class="g"></span>Continue with Google</button>'
+    );
+  }
+
+  function gmail() {
+    shell(
+      '<p class="kicker">Step 2 of 6</p>' +
+      '<h2>Read Gmail over IMAP</h2>' +
+      '<p class="lead">Google sign-in is done. Beacon then reads the mailbox with IMAP. It cannot send or delete mail.</p>' +
+      '<div class="card account"><div class="avatar">Y</div><div><strong>you@gmail.com</strong><p>IMAP ready to connect</p></div></div>' +
+      '<div style="height:16px"></div>' +
+      '<button class="primary" data-act="go" data-screen="school">Connect inbox</button>' +
+      '<button class="ghost" data-act="go" data-screen="login">Back</button>'
+    );
+  }
+
+  function school() {
+    var chips = state.schools.map(function (item, i) {
+      return '<button class="chip" data-act="drop" data-i="' + i + '">' + item + " ×</button>";
+    }).join("");
+    shell(
+      '<p class="kicker">Step 3 of 6</p>' +
+      '<h2>Where does school mail come from?</h2>' +
+      '<p class="lead">Add an address, or a whole domain if several people write from the school.</p>' +
+      '<label class="field" for="school">Address or domain</label>' +
+      '<div class="row"><input id="school" type="text" placeholder="notices@school.edu or @school.edu" value="' + state.draft.replace(/"/g, "&quot;") + '"><button class="primary" style="width:auto" data-act="add-school">Add</button></div>' +
+      '<div class="chips">' + chips + "</div>" +
+      '<button class="ghost" data-act="sample-school">Use the sample, notices@northstar.edu</button>' +
+      '<div style="height:12px"></div>' +
+      '<button class="primary" data-act="start-sync"' + (state.schools.length ? "" : " disabled style=\"opacity:.4\"") + ">Start reading mail</button>"
+    );
+    var input = document.getElementById("school");
+    input.addEventListener("input", function () { state.draft = input.value; save(); });
+  }
+
+  var syncLines = [
+    "IMAP connected as you@gmail.com",
+    "Looking only at the school addresses you named",
+    "Reading mail from 2023 through this week",
+    "1,284 messages are from the school",
+    "86 of them have a class attachment"
+  ];
+  function sync() {
+    var lines = syncLines.slice(0, state.syncAt).map(function (line) { return "<li>" + line + "</li>"; }).join("");
+    var width = Math.round((state.syncAt / syncLines.length) * 100);
+    var next = state.syncAt >= syncLines.length
+      ? '<button class="primary" data-act="go" data-screen="process">See what was found</button>'
+      : '<p class="lead">Reading the mailbox. This is the slow part.</p>';
+    shell(
+      '<p class="kicker">Step 4 of 6</p><h2>Syncing</h2>' +
+      '<div class="meter"><span style="width:' + width + '%"></span></div>' +
+      "<ul class=\"log\">" + lines + "</ul>" + next
+    );
+  }
+
+  var procLines = [
+    "Keeping fee reminders and other school notes aside from the weekly plan",
+    "Friday beacons describe the coming Monday to Friday",
+    "Three Fridays had no beacon. Those weeks stay empty.",
+    "Ayaan is named in Nursery, and later in Jr KG",
+    "Sara is named only in Nursery"
+  ];
+  function process() {
+    var lines = procLines.slice(0, state.procAt).map(function (line) { return "<li>" + line + "</li>"; }).join("");
+    var width = Math.round((state.procAt / procLines.length) * 100);
+    var next = state.procAt >= procLines.length
+      ? '<button class="primary" data-act="go" data-screen="kids">Review the children</button>'
+      : "";
+    shell('<p class="kicker">Step 5 of 6</p><h2>Reading the plans</h2><div class="meter"><span style="width:' + width + '%"></span></div><ul class="log">' + lines + "</ul>" + next);
+  }
+
+  function kids() {
+    var choice = "";
+    if (state.merged === true) choice = '<div class="card"><strong>Saved as one child.</strong><p>Nursery weeks stay in the past. Jr KG is the class on the dashboard.</p></div>';
+    if (state.merged === false) choice = '<div class="warn">Kept as two records. Nursery weeks will not show on the Jr KG child.</div>';
+    shell(
+      '<p class="kicker">Step 6 of 6</p>' +
+      '<h2>Same child, new class</h2>' +
+      '<p class="lead">Names repeat across years. Beacon asks once, then remembers.</p>' +
+      '<div class="card"><strong>Ayaan</strong><div class="thread">' +
+        '<div class="step-row"><div class="rail"><div class="dot"></div><div class="stem"></div></div><div><strong>Nursery</strong><span>Aug 2024 to May 2025 · 32 weekly beacons</span></div></div>' +
+        '<div class="step-row"><div class="rail"><div class="dot now"></div></div><div><strong>Jr KG<span class="nowpill">Now</span></strong><span>From Jun 2025 · this year’s beacons</span></div></div>' +
+      "</div>" +
+      '<p>One child who moved up, not a second child with the same name.</p></div>' +
+      '<div style="height:12px"></div>' +
+      '<button class="primary" data-act="merge" data-same="yes">One child, class changed</button>' +
+      '<button class="ghost" data-act="merge" data-same="no">These are two children</button>' +
+      '<div style="height:14px"></div>' +
+      '<div class="card"><strong>Sara</strong><p>Nursery, from Jun 2025. One class, nothing to merge.</p></div>' +
+      '<div style="height:12px"></div>' + choice +
+      (state.merged === null ? "" : '<div style="height:12px"></div><button class="primary" data-act="enter">Open the week</button>')
+    );
+  }
+
+  function home() {
+    var open = state.done
+      ? '<button class="open done" data-act="toggle-done"><span class="box">✓</span><span><em>On track</em><strong>Ayaan’s red outfit is ready</strong></span></button>'
+      : '<button class="open" data-act="toggle-done"><span class="box"></span><span><em>Still open</em><strong>Red outfit for Ayaan, before school today</strong></span></button>';
+    var sentence = state.done
+      ? "You are set for Friday. Sara has nothing to prepare, and lunch is veg biryani."
+      : "It is Friday morning, and Ayaan still needs something red to wear. Sara’s day needs nothing from home.";
+    var strip = days.map(function (d) {
+      return '<button class="daybtn' + (d.id === state.day ? " on" : "") + '" data-act="open-day" data-day="' + d.id + '">' + d.short + "<small>" + (d.kind === "today" ? "Today" : "Did") + "</small></button>";
+    }).join("");
+    shell(
+      '<p class="kicker">Sample moment · Friday morning</p>' +
+      '<div class="hero"><h1>' + (state.done ? "You are set for Friday." : "Red day is today.") + "</h1><p>" + sentence + "</p></div>" +
+      open +
+      '<p class="kicker">This week · from last Friday’s mail</p><div class="strip">' + strip + "</div>" +
+      '<div class="card mail"><div class="tag">Fee reminder</div><strong>Term 2 fee, due 20 Dec</strong><p>From accounts@northstar.edu. Separate from the weekly plan.</p></div>' +
+      '<div style="height:10px"></div>' +
+      '<div class="card mail"><div class="tag">Also from school</div><strong>Winter break starts 24 Dec</strong><p>A note, kept so it does not stay buried in Gmail.</p></div>',
+      true
+    );
+  }
+
+  function week() {
+    var quiet = '<div class="card" style="margin-bottom:10px"><div class="tag">23 to 27 Nov</div><strong>No beacon</strong><p>That Friday’s mail did not arrive. The week stays empty.</p></div>';
+    var list = days.map(function (d) {
+      return '<button class="kid" data-act="open-day" data-day="' + d.id + '"><div class="tag">' + (d.kind === "today" ? "Today" : "Did") + '</div><b>' + d.title + "</b><span>" + (d.id === "fri" ? "Ayaan · red day" : "Ayaan · Jr KG") + " · Sara · Nursery</span></button>";
+    }).join("");
+    shell(
+      '<p class="kicker">Monday to Friday</p><h2>This beacon</h2>' +
+      '<p class="lead">Filled by the Friday 4 Dec mail. Today’s mail, when it arrives, will add 14 to 18 Dec.</p>' +
+      list + quiet,
+      true
+    );
+  }
+
+  function children() {
+    var ayaanMeta = state.merged === false
+      ? "Stored as two records"
+      : "Jr KG now · was Nursery";
+    var extra = state.merged === false
+      ? '<button class="kid" data-act="profile" data-child="ayaan-old"><b>Ayaan</b><span>Nursery only · past years</span></button>'
+      : "";
+    shell(
+      '<p class="kicker">Children</p><h2>Who the mail is about</h2>' +
+      '<p class="lead">Add as many as you have. Class is how a beacon gets filed.</p>' +
+      '<button class="kid" data-act="profile" data-child="ayaan"><b>Ayaan</b><span>' + ayaanMeta + "</span></button>" +
+      extra +
+      '<button class="kid" data-act="profile" data-child="sara"><b>Sara</b><span>Nursery · from Jun 2025</span></button>',
+      true
+    );
+  }
+
+  function profile() {
+    var id = state.child;
+    var title, body;
+    if (id === "sara") {
+      title = "Sara";
+      body = '<p class="who nu">Nursery · now</p><p class="prose">Sara’s beacons start in June 2025. There is no earlier class to join.</p>';
+    } else if (id === "ayaan-old") {
+      title = "Ayaan";
+      body = '<p class="who nu">Nursery · kept separate</p><p class="prose">These are the 2024–25 weeks only. Jr KG mail is on the other Ayaan.</p>';
+    } else if (state.merged === false) {
+      title = "Ayaan";
+      body = '<p class="who jr">Jr KG · kept separate</p><p class="prose">This record starts in June 2025. Nursery weeks are on the other Ayaan.</p>';
+    } else {
+      title = "Ayaan";
+      body = '<p class="lead">One child. The class on the dashboard is the current one. Older weeks keep the class they belonged to.</p>' +
+        '<div class="thread">' +
+          '<div class="step-row"><div class="rail"><div class="dot"></div><div class="stem"></div></div><div><strong>Nursery</strong><span>Aug 2024 to May 2025</span></div></div>' +
+          '<div class="step-row"><div class="rail"><div class="dot now"></div></div><div><strong>Jr KG<span class="nowpill">Now</span></strong><span>From Jun 2025</span></div></div>' +
+        "</div>" +
+        '<p class="prose">Last year’s Friday plans stay under Nursery. This week is Jr KG, including today’s red day.</p>';
+    }
+    shell('<button class="back" data-act="nav" data-nav="children">Children</button><h2>' + title + "</h2>" + body, true);
+  }
+
+  function day() {
+    var d = dayById(state.day);
+    var prep = "";
+    if (d.id === "fri") {
+      prep = state.done
+        ? '<button class="open done" data-act="toggle-done"><span class="box">✓</span><span><strong>Red outfit ready</strong></span></button>'
+        : '<button class="open" data-act="toggle-done"><span class="box"></span><span><strong>Red outfit, still to do</strong></span></button>';
+    }
+    shell(
+      '<button class="back" data-act="nav" data-nav="today">' + d.title + "</button>" +
+      '<p class="kicker">' + (d.kind === "today" ? "Today" : "What they did") + "</p>" +
+      '<p class="who jr">Ayaan · Jr KG</p>' +
+      '<p class="prose">' + d.ayaan + "</p>" + prep +
+      '<p class="who nu">Sara · Nursery</p>' +
+      '<p class="prose">' + d.sara + "</p>" +
+      '<p class="lead">Lunch · ' + d.lunch + "</p>",
+      true
+    );
+  }
+
+  function settings() {
+    var when = clockLabel(state.notifyTime);
+    var preview = state.notify
+      ? "Every evening at " + when + ": “Ayaan’s red day is still open. A red outfit whenever you have a minute.”" +
+        (state.morningToo ? " On the morning of the day, one more if it is still open." : "")
+      : "Notifications are off. The open item still shows on the week.";
+    shell(
+      '<p class="kicker">Settings</p><h2>Reminders</h2>' +
+      '<div class="switch"><div><strong>Friendly notifications</strong><p>While a preparation is still open</p></div><input type="checkbox" data-act="notify" ' + (state.notify ? "checked" : "") + "></div>" +
+      '<div class="switch"><div><strong>Time</strong><p>When the daily note arrives</p></div><input type="time" value="' + state.notifyTime + '" data-act="time"></div>' +
+      '<div class="switch"><div><strong>Morning of the day</strong><p>A second note if it is still open</p></div><input type="checkbox" data-act="morning" ' + (state.morningToo ? "checked" : "") + "></div>" +
+      '<div class="card preview">' + preview + "</div>" +
+      '<div style="height:14px"></div>' +
+      '<div class="card"><strong>you@gmail.com</strong><p>IMAP connected. School mail from ' + (state.schools.join(", ") || "the addresses you add") + ".</p></div>" +
+      '<div style="height:12px"></div>' +
+      '<button class="ghost" data-act="reset">Run setup again</button>',
+      true
+    );
+  }
+
+  function render() {
+    if (state.screen === "login") return login();
+    if (state.screen === "gmail") return gmail();
+    if (state.screen === "school") return school();
+    if (state.screen === "sync") return sync();
+    if (state.screen === "process") return process();
+    if (state.screen === "kids") return kids();
+    if (state.screen === "day") return day();
+    if (state.screen === "profile") return profile();
+    if (state.nav === "week") return week();
+    if (state.nav === "children") return children();
+    if (state.nav === "settings") return settings();
+    return home();
+  }
+
+  var syncTimer = null, procTimer = null;
+  function beginSync() {
+    state.screen = "sync";
+    state.syncAt = 0;
+    render();
+    clearInterval(syncTimer);
+    syncTimer = setInterval(function () {
+      state.syncAt += 1;
+      render();
+      if (state.syncAt >= syncLines.length) clearInterval(syncTimer);
+    }, 700);
+  }
+  function beginProcess() {
+    state.screen = "process";
+    state.procAt = 0;
+    render();
+    clearInterval(procTimer);
+    procTimer = setInterval(function () {
+      state.procAt += 1;
+      render();
+      if (state.procAt >= procLines.length) clearInterval(procTimer);
+    }, 700);
+  }
+
+  document.getElementById("app").addEventListener("click", function (e) {
+    if (e.target.closest("input")) return;
+    var btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    var act = btn.getAttribute("data-act");
+    if (act === "go") state.screen = btn.getAttribute("data-screen");
+    if (act === "add-school") {
+      var value = (document.getElementById("school").value || "").trim();
+      if (value) {
+        if (value.indexOf("@") === -1) value = "@" + value;
+        state.schools.push(value);
+        state.draft = "";
+      }
+    }
+    if (act === "sample-school") {
+      if (state.schools.indexOf("notices@northstar.edu") === -1) state.schools.push("notices@northstar.edu");
+      state.draft = "";
+    }
+    if (act === "drop") state.schools.splice(Number(btn.getAttribute("data-i")), 1);
+    if (act === "start-sync" && state.schools.length) return beginSync();
+    if (act === "go" && state.screen === "process" && btn.getAttribute("data-screen") === "process") return beginProcess();
+    if (act === "merge") state.merged = btn.getAttribute("data-same") === "yes";
+    if (act === "enter") { state.screen = "app"; state.nav = "today"; }
+    if (act === "nav") { state.screen = "app"; state.nav = btn.getAttribute("data-nav"); state.child = null; }
+    if (act === "open-day") { state.day = btn.getAttribute("data-day"); state.screen = "day"; }
+    if (act === "toggle-done") state.done = !state.done;
+    if (act === "profile") { state.child = btn.getAttribute("data-child"); state.screen = "profile"; }
+    if (act === "reset") state = JSON.parse(JSON.stringify(fresh));
+    render();
+  });
+
+  document.getElementById("app").addEventListener("change", function (e) {
+    var el = e.target;
+    if (el.getAttribute("data-act") === "notify") state.notify = el.checked;
+    if (el.getAttribute("data-act") === "morning") state.morningToo = el.checked;
+    if (el.getAttribute("data-act") === "time") state.notifyTime = el.value || state.notifyTime;
+    render();
+  });
+
+  if (state.screen === "sync" && state.syncAt < syncLines.length) beginSync();
+  else if (state.screen === "process" && state.procAt < procLines.length) beginProcess();
+  else render();
+})();
+  </script>
+</body>
+</html>
